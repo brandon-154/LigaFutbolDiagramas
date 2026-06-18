@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>UML – Liga de Fútbol</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="toolbar">
+  <div id="tb-logo"><span>⚽</span><b>UML Liga de Fútbol</b></div>
+  <div class="tb-sep"></div>
+  <button class="tb-btn active" id="btn-select" onclick="setMode('select')">↖ Seleccionar</button>
+  <button class="tb-btn"        id="btn-move"   onclick="setMode('move')">✋ Mover</button>
+  <button class="tb-btn"        id="btn-pan"    onclick="setMode('pan')">🖐 Canvas</button>
+  <div class="tb-sep"></div>
+  <span class="tb-label">Nueva:</span>
+  <button class="tb-btn" onclick="addClass('abstract')">＋ Abstracta</button>
+  <button class="tb-btn" onclick="addClass('interface')">＋ Interfaz</button>
+  <button class="tb-btn" onclick="addClass('concrete')">＋ Clase</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" id="btn-rel" onclick="setMode('relation')">🔗 Conectar</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn save-btn" id="btn-save" onclick="saveNow()">💾 Guardar</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" id="btn-bw" onclick="toggleBW()">⬛ B&amp;N</button>
+  <button class="tb-btn" onclick="downloadJPG()">⬇ JPG</button>
+  <button class="tb-btn" onclick="toggleExplain()">💡 Relaciones</button>
+  <button class="tb-btn java-btn" onclick="toggleJava()">☕ Java</button>
+  <button class="tb-btn" onclick="toggleSQL()">🗄 SQL</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="centerView()">⊙ Centrar</button>
+  <button class="tb-btn" onclick="resetData()">↺ Reset</button>
+  <button class="tb-btn danger" onclick="delSelected()">🗑</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="window.location.href='swing.html'"
+    style="background:#1a1a3e;border-color:#6366f1;color:#a5b4fc;font-weight:600">🖥️ Swing</button>
+  <button class="tb-btn" onclick="window.location.href='casos-uso.html'"
+    style="background:#1a2a1a;border-color:#22c55e;color:#86efac;font-weight:600">📋 Casos de Uso</button>
+  <span id="mode-badge">↖ Seleccionar</span>
+  <div id="sync-badge"><div id="sync-dot"></div><span id="sync-txt">Listo</span></div>
+</div>
+
+<div id="main">
+  <div id="canvas-wrap">
+    <svg id="svg-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="canvas"></div>
+    <div id="zoom-badge">50%</div>
+  </div>
+  <div id="panel">
+    <div id="panel-head">Panel de Edición</div>
+    <div id="panel-body"><p class="p-empty">Selecciona una clase<br>para editarla aquí</p></div>
+  </div>
+</div>
+
+<div id="legend">
+  <svg width="32" height="14" style="flex-shrink:0"><line x1="0" y1="7" x2="24" y2="7" stroke="#5b9bff" stroke-width="2"/><polygon points="24,7 15,3 15,11" fill="none" stroke="#5b9bff" stroke-width="1.5"/></svg>
+  <div class="leg" onclick="toggleExplain()"><span>Herencia</span></div>
+  <svg width="32" height="14" style="flex-shrink:0"><line x1="0" y1="7" x2="24" y2="7" stroke="#22c55e" stroke-width="2" stroke-dasharray="6,3"/><polygon points="24,7 15,3 15,11" fill="none" stroke="#22c55e" stroke-width="1.5"/></svg>
+  <div class="leg" onclick="toggleExplain()"><span>Implementa</span></div>
+  <svg width="36" height="14" style="flex-shrink:0"><polygon points="0,7 6,3 12,7 6,11" fill="#a855f7"/><line x1="12" y1="7" x2="30" y2="7" stroke="#a855f7" stroke-width="2"/><polygon points="30,7 21,3 21,11" fill="#a855f7"/></svg>
+  <div class="leg" onclick="toggleExplain()"><span>Composición</span></div>
+  <svg width="32" height="14" style="flex-shrink:0"><line x1="0" y1="7" x2="24" y2="7" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/><polygon points="24,7 15,3 15,11" fill="#94a3b8"/></svg>
+  <div class="leg" onclick="toggleExplain()"><span>Asociación</span></div>
+  <button id="guide-btn" onclick="toggleGuide()">📖 Guía</button>
+  <span class="leg-hint">💾 Guarda en este navegador | Ctrl+Scroll = zoom</span>
+</div>
+
+<!-- GUIDE -->
+<div id="guide-panel" class="overlay-panel">
+  <div class="op-head"><h3>📖 Guía</h3><button class="op-close" onclick="toggleGuide()">✕</button></div>
+  <div class="op-body">
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h4>🕹️ Modos</h4>
+        <div class="guide-mode"><span class="mode-badge">↖ Seleccionar</span><span>Clic en caja → editar en panel</span></div>
+        <div class="guide-mode"><span class="mode-badge">✋ Mover</span><span>Arrastra las clases</span></div>
+        <div class="guide-mode"><span class="mode-badge">🖐 Canvas</span><span>Arrastra el fondo</span></div>
+        <div class="guide-mode"><span class="mode-badge">🔗 Conectar</span><span>Clic origen → clic destino</span></div>
+      </div>
+      <div class="guide-card">
+        <h4>💾 Guardado local</h4>
+        <div class="guide-mode">Cada persona guarda en <b style="color:#e2e8f0">su propio navegador</b>.</div>
+        <div class="guide-mode"><span class="mode-badge">Scroll</span><span>Mover canvas</span></div>
+        <div class="guide-mode"><span class="mode-badge">Ctrl+Scroll</span><span>Zoom</span></div>
+        <div class="guide-mode"><span class="mode-badge">↺ Reset</span><span>Vuelve al original</span></div>
+      </div>
+      <div class="guide-card">
+        <h4>✏️ Formato</h4>
+        <div class="guide-mode" style="font-family:'Courier New',monospace"><span style="color:#f87171">-</span><span style="color:#7dd3fc"> nombre: String</span></div>
+        <div class="guide-mode" style="font-family:'Courier New',monospace"><span style="color:#fbbf24">#</span><span style="color:#7dd3fc"> edad: int</span></div>
+        <div class="guide-mode" style="font-family:'Courier New',monospace"><span style="color:#34d399">+</span><span style="color:#fde68a"> registrarDatos(): void</span></div>
+        <div class="guide-mode" style="font-family:'Courier New',monospace"><span style="color:#93c5fd;font-style:italic">+ metodo(): void {abstract}</span></div>
+        <div class="guide-mode" style="font-family:'Courier New',monospace;color:#334155">// getters y setters</div>
+      </div>
+      <div class="guide-card">
+        <h4>🗂️ Páginas del proyecto</h4>
+        <div class="guide-mode"><span class="mode-badge" style="color:#a5b4fc">🖥️ Swing</span><span>Diseñador visual de pantallas</span></div>
+        <div class="guide-mode"><span class="mode-badge" style="color:#86efac">📋 Casos de Uso</span><span>Diagrama de casos de uso del sistema</span></div>
+        <div class="guide-mode"><span class="mode-badge" style="color:#fde68a">☕ Java</span><span>Genera código Java listo para NetBeans</span></div>
+        <div class="guide-mode"><span class="mode-badge" style="color:#7dd3fc">🗄 SQL</span><span>CREATE TABLE para MySQL Workbench</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPLAIN -->
+<div id="explain-panel" class="overlay-panel">
+  <div class="op-head"><h3>💡 Tipos de Relación UML → Java</h3><button class="op-close" onclick="toggleExplain()">✕</button></div>
+  <div class="op-body">
+    <div class="explain-card her">
+      <h4><svg width="44" height="14"><line x1="0" y1="7" x2="36" y2="7" stroke="#5b9bff" stroke-width="2"/><polygon points="36,7 27,3 27,11" fill="none" stroke="#5b9bff" stroke-width="1.5"/></svg>
+        <span style="color:#93c5fd">HERENCIA</span><span class="ex-tag" style="background:#0d1f3c;color:#93c5fd">extends</span>
+        <span style="font-size:11px;color:#475569;font-weight:400">línea sólida, triángulo vacío</span></h4>
+      <p>Subclase hereda atributos y métodos del padre. En Java usa <code style="color:#93c5fd">extends</code>.</p>
+      <div class="ex-code"><span style="color:#c084fc">public class</span> <span style="color:#fde68a">Jugador</span> <span style="color:#c084fc">extends</span> <span style="color:#fde68a">Persona</span> {
+    <span style="color:#475569">// hereda: nombre, apellido, edad, nacionalidad</span>
+    <span style="color:#c084fc">@Override</span>
+    <span style="color:#c084fc">public void</span> <span style="color:#fde68a">registrarDatos</span>() { ... }
+}</div>
+    </div>
+    <div class="explain-card imp">
+      <h4><svg width="44" height="14"><line x1="0" y1="7" x2="36" y2="7" stroke="#22c55e" stroke-width="2" stroke-dasharray="6,3"/><polygon points="36,7 27,3 27,11" fill="none" stroke="#22c55e" stroke-width="1.5"/></svg>
+        <span style="color:#86efac">IMPLEMENTA</span><span class="ex-tag" style="background:#031a0a;color:#86efac">implements</span>
+        <span style="font-size:11px;color:#475569;font-weight:400">línea punteada, triángulo vacío</span></h4>
+      <p>Clase cumple el contrato de una interfaz — debe definir todos sus métodos.</p>
+      <div class="ex-code"><span style="color:#c084fc">public class</span> <span style="color:#fde68a">Jugador</span> <span style="color:#c084fc">extends</span> <span style="color:#fde68a">Persona</span> <span style="color:#c084fc">implements</span> <span style="color:#86efac">Contrateable</span> {
+    <span style="color:#c084fc">@Override</span>
+    <span style="color:#c084fc">public void</span> <span style="color:#fde68a">contratar</span>() { ... }
+}</div>
+    </div>
+    <div class="explain-card com">
+      <h4><svg width="44" height="14"><polygon points="0,7 6,3 12,7 6,11" fill="#a855f7"/><line x1="12" y1="7" x2="40" y2="7" stroke="#a855f7" stroke-width="2"/><polygon points="40,7 31,3 31,11" fill="#a855f7"/></svg>
+        <span style="color:#d8b4fe">COMPOSICIÓN</span><span class="ex-tag" style="background:#0c0520;color:#d8b4fe">◆→</span>
+        <span style="font-size:11px;color:#475569;font-weight:400">diamante relleno</span></h4>
+      <p>Una clase contiene instancias de otra. Si el contenedor desaparece, el contenido también.</p>
+      <div class="ex-code"><span style="color:#c084fc">private</span> <span style="color:#34d399">ArrayList</span>&lt;<span style="color:#34d399">Jugador</span>&gt; jugadores; <span style="color:#475569">// 1..*</span></div>
+    </div>
+    <div class="explain-card aso">
+      <h4><svg width="44" height="14"><line x1="0" y1="7" x2="36" y2="7" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/><polygon points="36,7 27,3 27,11" fill="#94a3b8"/></svg>
+        <span style="color:#cbd5e1">ASOCIACIÓN</span><span class="ex-tag" style="background:#111827;color:#94a3b8">→ usa</span>
+        <span style="font-size:11px;color:#475569;font-weight:400">línea punteada, flecha sólida</span></h4>
+      <p>Una clase usa a otra, son independientes. Ej: OperacionesJugador usa la lista de Jugadores.</p>
+      <div class="ex-code"><span style="color:#c084fc">private</span> <span style="color:#34d399">ArrayList</span>&lt;<span style="color:#34d399">Jugador</span>&gt; listaJugadores;</div>
+    </div>
+    <div class="explain-card pol" style="border-left-color:#fbbf24">
+      <h4><span style="color:#fcd34d">🔄 POLIMORFISMO</span></h4>
+      <div class="ex-code"><span style="color:#34d399">ArrayList</span>&lt;<span style="color:#fde68a">Persona</span>&gt; lista = <span style="color:#c084fc">new</span> <span style="color:#34d399">ArrayList</span>&lt;&gt;();
+lista.add(<span style="color:#c084fc">new</span> <span style="color:#fde68a">Jugador</span>()); lista.add(<span style="color:#c084fc">new</span> <span style="color:#fde68a">Tecnico</span>());
+<span style="color:#c084fc">for</span> (<span style="color:#fde68a">Persona</span> p : lista) { p.<span style="color:#fde68a">registrarDatos</span>(); } <span style="color:#475569">// POLIMORFISMO</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- JAVA PANEL -->
+<div id="java-panel" class="overlay-panel">
+  <div id="java-head">
+    <span>☕ Código Java — NetBeans</span>
+    <div style="display:flex;gap:6px">
+      <button class="sql-btn" onclick="cpAllJava()">📋 Todo</button>
+      <button class="sql-btn" style="background:#14532d;border-color:#22c55e;color:#86efac" onclick="downloadJavaProject()">⬇ Descargar proyecto</button>
+      <button class="sql-btn" onclick="toggleJava()">✕</button>
+    </div>
+  </div>
+  <div id="java-body" class="op-body"></div>
+</div>
+
+<!-- SQL PANEL -->
+<div id="sql-panel" class="overlay-panel">
+  <div id="sql-head">
+    <span>🗄 SQL — MySQL Workbench</span>
+    <div style="display:flex;gap:6px">
+      <button class="sql-btn" onclick="cpAllSQL()">📋 Todo</button>
+      <button class="sql-btn" onclick="toggleSQL()">✕</button>
+    </div>
+  </div>
+  <div id="sql-body" class="op-body"></div>
+</div>
+
+<!-- REL BAR -->
+<div id="rel-bar">
+  <span style="color:#64748b;font-size:11px">Tipo:</span>
+  <button class="tb-btn active" id="rt-herencia"    onclick="setRelType('herencia')">Herencia</button>
+  <button class="tb-btn"        id="rt-implementa"  onclick="setRelType('implementa')">Implementa</button>
+  <button class="tb-btn"        id="rt-composicion" onclick="setRelType('composicion')">Composición</button>
+  <button class="tb-btn"        id="rt-asociacion"  onclick="setRelType('asociacion')">Asociación</button>
+  <span style="color:#334155;font-size:11px">→ Clic origen → destino</span>
+  <button class="tb-btn danger" onclick="setMode('select')">✕</button>
+</div>
+
+<!-- MODAL -->
+<div id="overlay" onclick="overlayClick(event)">
+  <div id="modal">
+    <div id="modal-head">
+      <span id="modal-title">Editar Clase</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <label class="ml">Nombre</label>
+    <input class="mi" id="m-name" placeholder="NombreClase">
+    <label class="ml">Estereotipo</label>
+    <input class="mi" id="m-stereo" placeholder="&lt;&lt;abstract&gt;&gt;">
+    <label class="ml">Atributos <span class="ml-hint">(uno por línea: - nombre: Tipo)</span></label>
+    <textarea class="mt" id="m-attrs" rows="6" placeholder="- nombre: String&#10;# edad: int&#10;// getters y setters"></textarea>
+    <label class="ml">Métodos <span class="ml-hint">(uno por línea: + metodo(): Tipo)</span></label>
+    <textarea class="mt" id="m-methods" rows="6" placeholder="+ registrarDatos(): void&#10;+ mostrarDatos(): void"></textarea>
+    <div class="m-btns">
+      <button class="mb" onclick="closeModal()">Cancelar</button>
+      <button class="mb primary" onclick="saveModal()">✔ Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diseñador Swing – Liga de Fútbol</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#080c14;--surface:#10151f;--surface2:#161d2b;--border:#1a2640;--border2:#243352;--text:#e2e8f0;--muted:#64748b;--dim:#334155;--blue:#5b9bff;--green:#22c55e;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#toolbar{display:flex;align-items:center;gap:4px;padding:0 10px;height:48px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+#toolbar::-webkit-scrollbar{display:none}
+#tb-logo{display:flex;align-items:center;gap:7px;margin-right:4px;flex-shrink:0}
+#tb-logo span{font-size:18px}
+#tb-logo b{font-size:13px;color:#fff;font-weight:700;white-space:nowrap}
+.tb-btn{display:inline-flex;align-items:center;gap:3px;padding:4px 9px;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;color:var(--muted);font-size:11px;font-family:var(--sans);font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.tb-btn:hover{background:#1e2d45;color:var(--text)}
+.tb-btn.active{background:#1a3a8f;border-color:var(--blue);color:#fff}
+.tb-btn.green{background:#14532d;border-color:var(--green);color:#86efac}
+.tb-sep{width:1px;height:20px;background:var(--border);margin:0 2px;flex-shrink:0}
+.tb-label{font-size:10px;color:var(--dim);white-space:nowrap;flex-shrink:0}
+#main{display:flex;flex:1;overflow:hidden}
+#palette{width:190px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+#palette-head{padding:9px 12px;border-bottom:1px solid var(--border);font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.8px}
+#palette-body{flex:1;overflow-y:auto;padding:8px}
+#palette-body::-webkit-scrollbar{width:3px}
+.pal-group{margin-bottom:12px}
+.pal-group-title{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;font-weight:600}
+.pal-item{display:flex;align-items:center;gap:7px;padding:5px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;cursor:grab;margin-bottom:3px;font-size:11px;color:var(--muted);transition:all .15s;user-select:none}
+.pal-item:hover{background:#1e2d45;color:var(--text)}
+.pal-icon{font-size:13px;flex-shrink:0}
+#screens-bar{padding:0 10px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:5px;height:34px;flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+#screens-bar::-webkit-scrollbar{display:none}
+.screen-tab{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--muted);font-size:11px;cursor:pointer;transition:.15s;white-space:nowrap;font-family:var(--sans)}
+.screen-tab:hover{background:var(--border);color:var(--text)}
+.screen-tab.active{background:var(--surface);border-color:var(--border2);color:#fff}
+.del-tab{font-size:12px;color:var(--dim);margin-left:2px}
+.del-tab:hover{color:#ef4444}
+#add-screen{padding:3px 9px;background:transparent;border:1px dashed var(--border2);border-radius:6px;color:var(--dim);font-size:11px;cursor:pointer;flex-shrink:0;font-family:var(--sans)}
+#add-screen:hover{border-color:var(--blue);color:var(--blue)}
+#canvas-wrap{flex:1;position:relative;overflow:hidden;background:var(--bg);background-image:radial-gradient(circle,#1a2640 1px,transparent 1px);background-size:20px 20px}
+#canvas{position:absolute;transform-origin:0 0}
+#right-panel{width:230px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+#rp-head{padding:9px 12px;border-bottom:1px solid var(--border);font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.8px}
+#rp-body{flex:1;overflow-y:auto;padding:11px}
+.rp-empty{color:var(--dim);font-size:11px;text-align:center;margin-top:40px;line-height:1.8}
+.rp-group{margin-bottom:11px}
+.rp-label{display:block;font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;font-weight:500}
+.rp-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;padding:5px 7px;outline:none;font-family:var(--sans)}
+.rp-input:focus{border-color:var(--blue)}
+.rp-row{display:flex;gap:5px}
+.rp-btn{flex:1;padding:5px 0;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--muted);font-size:11px;cursor:pointer;transition:.15s;font-family:var(--sans)}
+.rp-btn:hover{background:#1e2d45;color:var(--text)}
+.rp-btn.danger{border-color:#7f1d1d!important;color:#fca5a5!important}
+.rp-btn.danger:hover{background:#7f1d1d!important;color:#fff!important}
+#zoom-badge{position:absolute;bottom:10px;left:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:3px 9px;font-size:11px;color:var(--muted);pointer-events:none;font-family:var(--mono)}
+#legend{padding:5px 12px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;gap:14px;flex-shrink:0;min-height:32px;flex-wrap:wrap}
+.leg-item{font-size:10px;color:var(--muted)}
+
+/* Swing styles */
+.sw-component{position:absolute;cursor:move;user-select:none}
+.sw-component.selected .sw-inner{outline:2px solid var(--blue)!important;outline-offset:1px}
+.sw-nametag{position:absolute;top:-18px;left:0;font-size:9px;color:#60a5fa;font-family:var(--mono);background:rgba(8,12,20,.9);padding:1px 5px;border-radius:3px;white-space:nowrap;pointer-events:none;border:1px solid #1a3060}
+.sw-typetag{position:absolute;bottom:-15px;left:0;font-size:8px;color:var(--dim);font-family:var(--mono);pointer-events:none;white-space:nowrap}
+.sw-frame{background:#e8e8e8;border:2px solid #888}
+.sw-frame-title{background:linear-gradient(to bottom,#6699cc,#336699);color:#fff;font-size:11px;padding:3px 8px;display:flex;align-items:center;justify-content:space-between;font-family:Arial,sans-serif}
+.sw-frame-btns{display:flex;gap:2px}
+.sw-frame-btn{width:11px;height:11px;background:#ccc;border:1px solid #999;font-size:7px;display:flex;align-items:center;justify-content:center;color:#666}
+.sw-if-title{background:linear-gradient(to bottom,#6699cc,#336699);color:#fff;font-size:10px;padding:2px 6px;display:flex;align-items:center;justify-content:space-between;font-family:Arial,sans-serif}
+.sw-if-btn{font-size:9px;color:#ccc;margin-left:3px}
+.sw-panel{border:1px solid #aaa;background:#f5f5f5}
+.sw-panel-titled{border:1px solid #7a7a7a;background:#f0f0f0;position:relative;padding-top:8px}
+.sw-panel-title{position:absolute;top:-8px;left:8px;background:#f0f0f0;padding:0 4px;font-size:10px;font-family:Arial,sans-serif;color:#333;font-weight:bold}
+.sw-menubar{background:#d4d0c8;border-bottom:1px solid #999;padding:2px 4px;display:flex;gap:2px}
+.sw-menuitem{font-size:11px;font-family:Arial,sans-serif;padding:2px 8px;cursor:pointer;border-radius:2px;color:#000}
+.sw-label{font-size:11px;font-family:Arial,sans-serif;color:#000;padding:1px 2px;white-space:nowrap}
+.sw-label.title{font-size:13px;font-weight:bold;text-align:center}
+.sw-textfield{background:#fff;border:1px solid #7a7a7a;font-size:11px;font-family:Arial,sans-serif;padding:2px 5px;color:#000}
+.sw-textarea{background:#fff;border:1px solid #7a7a7a;font-size:11px;font-family:Arial,sans-serif;padding:3px 5px;color:#666;resize:none}
+.sw-button{background:linear-gradient(to bottom,#f0f0f0,#d4d0c8);border:1px solid #7a7a7a;border-radius:3px;font-size:11px;font-family:Arial,sans-serif;padding:3px 12px;cursor:pointer;color:#000;white-space:nowrap;text-align:center}
+.sw-combobox{background:#fff;border:1px solid #7a7a7a;font-size:11px;font-family:Arial,sans-serif;padding:2px 4px;display:flex;align-items:center;justify-content:space-between}
+.sw-combobox::after{content:'▼';font-size:8px;color:#555;margin-left:4px}
+.sw-table{border-collapse:collapse;font-size:11px;font-family:Arial,sans-serif;width:100%}
+.sw-table th{background:linear-gradient(to bottom,#e0e0e0,#c8c8c8);border:1px solid #999;padding:3px 8px;text-align:center;font-weight:bold}
+.sw-table td{background:#fff;border:1px solid #ccc;padding:3px 8px;color:#666}
+.sw-scrollpane{border:1px solid #7a7a7a;background:#fff;overflow:hidden}
+.sw-separator{background:#aaa;height:1px}
+.sw-checkbox{display:flex;align-items:center;gap:4px;font-size:11px;font-family:Arial,sans-serif}
+.sw-checkbox-box{width:12px;height:12px;border:1px solid #7a7a7a;background:#fff;display:flex;align-items:center;justify-content:center;font-size:9px}
+
+#name-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9000;align-items:center;justify-content:center}
+#name-modal.open{display:flex}
+#nm-box{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:20px;width:290px;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+#nm-box h3{font-size:13px;margin-bottom:12px;color:var(--text)}
+#nm-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;padding:7px 10px;outline:none;font-family:var(--mono);margin-bottom:12px}
+#nm-input:focus{border-color:var(--blue)}
+.nm-btns{display:flex;gap:8px}
+.nm-btn{flex:1;padding:8px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--muted);font-size:13px;cursor:pointer;font-family:var(--sans)}
+.nm-btn.primary{background:#1a3a8f;border-color:var(--blue);color:#fff}
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <div id="tb-logo"><span>🖥️</span><b>Diseñador Swing</b></div>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="toggleLabels()">🏷️ Etiquetas</button>
+  <button class="tb-btn" onclick="toggleTypes()">🔤 Tipos</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="centerView()">⊙ Centrar</button>
+  <button class="tb-btn" onclick="zoomIn()">＋</button>
+  <button class="tb-btn" onclick="zoomOut()">－</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="deleteSelected()">🗑</button>
+  <button class="tb-btn" onclick="dupSelected()">⧉</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn green" onclick="downloadScreen()">⬇ Pantalla</button>
+  <button class="tb-btn green" onclick="downloadAll()">⬇ Todo</button>
+  <div class="tb-sep"></div>
+  <span class="tb-label">Cargar:</span>
+  <button class="tb-btn" onclick="loadPreset('menu')">Menú</button>
+  <button class="tb-btn" onclick="loadPreset('registrarJugador')">Reg Jugador</button>
+  <button class="tb-btn" onclick="loadPreset('mostrarJugadores')">Mostrar</button>
+  <button class="tb-btn" onclick="loadPreset('buscarPosicion')">Buscar Pos</button>
+  <button class="tb-btn" onclick="loadPreset('buscarDorsal')">Buscar Dorsal</button>
+  <button class="tb-btn" onclick="loadPreset('buscarCategoria')">Buscar Cat</button>
+  <button class="tb-btn" onclick="loadPreset('buscarGoles')">Buscar Goles</button>
+  <button class="tb-btn" onclick="loadPreset('eliminarJugador')">Eliminar</button>
+  <button class="tb-btn" onclick="loadPreset('registrarPartido')">Partido</button>
+  <button class="tb-btn" onclick="loadPreset('tablaPosiciones')">Tabla</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="window.location.href='index.html'"
+    style="background:#0d1f3c;border-color:var(--blue);color:#93c5fd">← UML</button>
+  <button class="tb-btn" onclick="window.location.href='casos-uso.html'"
+    style="background:#1a2a1a;border-color:#22c55e;color:#86efac">📋 Casos</button>
+  <span id="zoom-badge" style="font-size:11px;color:var(--muted);background:var(--surface2);padding:2px 8px;border-radius:6px;border:1px solid var(--border);font-family:var(--mono);flex-shrink:0;margin-left:4px">100%</span>
+</div>
+
+<div id="screens-bar"></div>
+
+<div id="main">
+  <div id="palette">
+    <div id="palette-head">Componentes Swing</div>
+    <div id="palette-body">
+      <div class="pal-group">
+        <div class="pal-group-title">Contenedores</div>
+        <div class="pal-item" draggable="true" data-type="JFrame"><span class="pal-icon">🪟</span>JFrame</div>
+        <div class="pal-item" draggable="true" data-type="JInternalFrame"><span class="pal-icon">🗔</span>JInternalFrame</div>
+        <div class="pal-item" draggable="true" data-type="JPanel"><span class="pal-icon">⬜</span>JPanel</div>
+        <div class="pal-item" draggable="true" data-type="JPanelTitled"><span class="pal-icon">🗂️</span>JPanel (título)</div>
+        <div class="pal-item" draggable="true" data-type="JScrollPane"><span class="pal-icon">📜</span>JScrollPane</div>
+        <div class="pal-item" draggable="true" data-type="JMenuBar"><span class="pal-icon">☰</span>JMenuBar</div>
+      </div>
+      <div class="pal-group">
+        <div class="pal-group-title">Texto y Labels</div>
+        <div class="pal-item" draggable="true" data-type="JLabel"><span class="pal-icon">🏷️</span>JLabel</div>
+        <div class="pal-item" draggable="true" data-type="JLabelTitle"><span class="pal-icon">📌</span>JLabel (título)</div>
+        <div class="pal-item" draggable="true" data-type="JTextField"><span class="pal-icon">📝</span>JTextField</div>
+        <div class="pal-item" draggable="true" data-type="JTextArea"><span class="pal-icon">📄</span>JTextArea</div>
+      </div>
+      <div class="pal-group">
+        <div class="pal-group-title">Botones</div>
+        <div class="pal-item" draggable="true" data-type="JButton"><span class="pal-icon">🔲</span>JButton</div>
+        <div class="pal-item" draggable="true" data-type="JCheckBox"><span class="pal-icon">☑️</span>JCheckBox</div>
+      </div>
+      <div class="pal-group">
+        <div class="pal-group-title">Selección y Datos</div>
+        <div class="pal-item" draggable="true" data-type="JComboBox"><span class="pal-icon">📋</span>JComboBox</div>
+        <div class="pal-item" draggable="true" data-type="JTable"><span class="pal-icon">📊</span>JTable</div>
+        <div class="pal-item" draggable="true" data-type="JSeparator"><span class="pal-icon">━</span>JSeparator</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="canvas-wrap"
+    onmousedown="canvasDown(event)" onmousemove="canvasMove(event)"
+    onmouseup="canvasUp(event)" onmouseleave="canvasUp(event)"
+    onwheel="canvasWheel(event)" ondragover="event.preventDefault()" ondrop="canvasDrop(event)">
+    <div id="canvas"></div>
+    <div id="zoom-badge">100%</div>
+  </div>
+
+  <div id="right-panel">
+    <div id="rp-head">Propiedades</div>
+    <div id="rp-body"><p class="rp-empty">Selecciona un componente</p></div>
+  </div>
+</div>
+
+<div id="legend">
+  <div class="leg-item">🏷️ Etiqueta azul = nombre variable en Java</div>
+  <div class="leg-item">Doble clic = editar | Arrastra desde paleta</div>
+  <div class="leg-item" style="margin-left:auto;font-size:10px;color:var(--dim)">Scroll = mover | Ctrl+Scroll = zoom</div>
+</div>
+
+<div id="name-modal">
+  <div id="nm-box">
+    <h3 id="nm-title">Nombre de variable</h3>
+    <input id="nm-input" placeholder="ej: guardarbtn" autocomplete="off">
+    <div class="nm-btns">
+      <button class="nm-btn" onclick="closeNM()">Cancelar</button>
+      <button class="nm-btn primary" onclick="confirmNM()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let screens=[], activeScreen=null, selectedId=null, idCtr=1;
+let showLabels=true, showTypes=false;
+let vpX=0,vpY=0,vpScale=1;
+let pan={active:false,sx:0,sy:0}, drag={active:false,id:null,ox:0,oy:0,bx:0,by:0};
+let pendingType=null, pendingX=0, pendingY=0;
+
+const DEFAULTS={
+  JFrame:{w:560,h:420,text:'Liga de Fútbol',varname:'frame'},
+  JInternalFrame:{w:420,h:320,text:'Módulo',varname:'iFrame'},
+  JPanel:{w:200,h:120,text:'',varname:'panel'},
+  JPanelTitled:{w:200,h:120,text:'Datos',varname:'panel'},
+  JScrollPane:{w:220,h:100,text:'',varname:'scroll'},
+  JMenuBar:{w:440,h:24,text:'',varname:'menuBar'},
+  JLabel:{w:100,h:20,text:'Etiqueta:',varname:'lbl'},
+  JLabelTitle:{w:180,h:24,text:'Título',varname:'lbl'},
+  JTextField:{w:160,h:22,text:'',varname:'txt'},
+  JTextArea:{w:180,h:60,text:'',varname:'txtArea'},
+  JButton:{w:90,h:26,text:'Botón',varname:'btn'},
+  JCheckBox:{w:100,h:20,text:'Opción',varname:'check'},
+  JComboBox:{w:130,h:22,text:'Item',varname:'combo'},
+  JTable:{w:320,h:120,text:'',varname:'tabla'},
+  JSeparator:{w:200,h:4,text:'',varname:'sep'},
+};
+
+function init(){
+  const bar=document.getElementById('screens-bar');
+  bar.innerHTML='<span style="font-size:10px;color:var(--dim);flex-shrink:0">Pantallas:</span>';
+  bar.innerHTML+='<button id="add-screen" onclick="addScreen()">＋ Nueva</button>';
+  ['Menú Principal','Registrar Jugador','Mostrar Jugadores','Buscar por Posición','Buscar por Dorsal','Buscar por Categoría','Buscar por Goles','Eliminar Jugador','Registrar Partido','Tabla Posiciones'].forEach(n=>addScreen(n));
+  document.querySelectorAll('.pal-item').forEach(item=>item.addEventListener('dragstart',e=>e.dataTransfer.setData('type',item.dataset.type)));
+  switchScreen(0);
+  loadPreset('menu');
+}
+
+function addScreen(name){
+  screens.push({name:name||'Pantalla '+(screens.length+1),components:[]});
+  renderTabs();
+  if(screens.length===1)switchScreen(0);
+}
+
+function renderTabs(){
+  const bar=document.getElementById('screens-bar');
+  bar.querySelectorAll('.screen-tab').forEach(e=>e.remove());
+  const add=bar.querySelector('#add-screen');
+  screens.forEach((s,i)=>{
+    const tab=document.createElement('button');
+    tab.className='screen-tab'+(activeScreen===s?' active':'');
+    tab.innerHTML=`${s.name}<span class="del-tab" onclick="delScreen(${i},event)">×</span>`;
+    tab.onclick=()=>switchScreen(i);
+    bar.insertBefore(tab,add);
+  });
+}
+
+function switchScreen(i){activeScreen=screens[i];selectedId=null;renderTabs();renderCanvas();renderProps(null);}
+function delScreen(i,e){e.stopPropagation();if(screens.length===1)return;screens.splice(i,1);if(!screens.includes(activeScreen))activeScreen=screens[0];renderTabs();renderCanvas();}
+
+function renderCanvas(){
+  const cv=document.getElementById('canvas');cv.innerHTML='';
+  cv.style.transform=`translate(${vpX}px,${vpY}px) scale(${vpScale})`;
+  if(!activeScreen)return;
+  activeScreen.components.forEach(c=>renderComp(c));
+}
+
+function getHTML(c){
+  const t=c.text||'';
+  switch(c.type){
+    case 'JFrame':return`<div class="sw-frame" style="width:${c.w}px;height:${c.h}px"><div class="sw-frame-title">${t}<div class="sw-frame-btns"><div class="sw-frame-btn">_</div><div class="sw-frame-btn">□</div><div class="sw-frame-btn">✕</div></div></div><div style="height:${c.h-22}px;background:#d4d0c8"></div></div>`;
+    case 'JInternalFrame':return`<div style="width:${c.w}px;height:${c.h}px;background:#e8e8e8;border:2px solid #888"><div class="sw-if-title">${t}<div><span class="sw-if-btn">_</span><span class="sw-if-btn">□</span><span class="sw-if-btn">✕</span></div></div><div style="height:${c.h-18}px;background:#d4d0c8;padding:6px"></div></div>`;
+    case 'JPanel':return`<div class="sw-panel" style="width:${c.w}px;height:${c.h}px"></div>`;
+    case 'JPanelTitled':return`<div class="sw-panel-titled" style="width:${c.w}px;height:${c.h}px"><span class="sw-panel-title">${t}</span></div>`;
+    case 'JScrollPane':return`<div class="sw-scrollpane" style="width:${c.w}px;height:${c.h}px"></div>`;
+    case 'JMenuBar':return`<div class="sw-menubar" style="width:${c.w}px">${(c.menus||['Jugadores','Técnicos','Árbitros','Partidos','Otros']).map(m=>`<span class="sw-menuitem">${m}</span>`).join('')}</div>`;
+    case 'JLabel':return`<div class="sw-label" style="width:${c.w}px;height:${c.h}px;line-height:${c.h}px">${t}</div>`;
+    case 'JLabelTitle':return`<div class="sw-label title" style="width:${c.w}px;height:${c.h}px;line-height:${c.h}px">${t}</div>`;
+    case 'JTextField':return`<div class="sw-textfield" style="width:${c.w}px;height:${c.h}px;line-height:${c.h-4}px">${t}</div>`;
+    case 'JTextArea':return`<div class="sw-textarea" style="width:${c.w}px;height:${c.h}px">${t}</div>`;
+    case 'JButton':return`<div class="sw-button" style="width:${c.w}px;height:${c.h}px;line-height:${c.h-6}px">${t}</div>`;
+    case 'JCheckBox':return`<div class="sw-checkbox" style="height:${c.h}px"><div class="sw-checkbox-box"></div>${t}</div>`;
+    case 'JComboBox':return`<div class="sw-combobox" style="width:${c.w}px;height:${c.h}px;line-height:${c.h-4}px">${t}</div>`;
+    case 'JTable':return`<div class="sw-scrollpane" style="width:${c.w}px;height:${c.h}px"><table class="sw-table"><tr>${(c.cols||['Col1','Col2','Col3']).map(col=>`<th>${col}</th>`).join('')}</tr><tr>${(c.cols||['Col1','Col2','Col3']).map(()=>`<td>&nbsp;</td>`).join('')}</tr><tr>${(c.cols||['Col1','Col2','Col3']).map(()=>`<td>&nbsp;</td>`).join('')}</tr></table></div>`;
+    case 'JSeparator':return`<div class="sw-separator" style="width:${c.w}px"></div>`;
+    default:return`<div style="width:${c.w}px;height:${c.h}px;background:#e0e0e0;border:1px solid #aaa;font-size:10px;display:flex;align-items:center;justify-content:center">${c.type}</div>`;
+  }
+}
+
+function renderComp(c){
+  const cv=document.getElementById('canvas');
+  const el=document.createElement('div');
+  el.id='c-'+c.id; el.className='sw-component'+(c.id===selectedId?' selected':'');
+  el.style.left=c.x+'px'; el.style.top=c.y+'px'; el.style.zIndex=c.z||1;
+  if(showLabels&&c.varname){const tag=document.createElement('div');tag.className='sw-nametag';tag.textContent=c.varname;el.appendChild(tag);}
+  if(showTypes){const tt=document.createElement('div');tt.className='sw-typetag';tt.textContent=c.type;el.appendChild(tt);}
+  const inner=document.createElement('div');inner.className='sw-inner';inner.style.width=c.w+'px';inner.style.height=c.h+'px';inner.innerHTML=getHTML(c);el.appendChild(inner);
+  el.addEventListener('mousedown',e=>compDown(e,c.id));
+  el.addEventListener('dblclick',e=>{e.stopPropagation();selComp(c.id);setTimeout(()=>{const inp=document.getElementById('rp-varname');if(inp){inp.focus();inp.select();}},50);});
+  cv.appendChild(el);
+}
+
+function selComp(id){selectedId=id;document.querySelectorAll('.sw-component').forEach(el=>el.classList.toggle('selected',el.id==='c-'+id));renderProps(id);}
+function renderProps(id){
+  const rb=document.getElementById('rp-body');
+  if(!id||!activeScreen){rb.innerHTML='<p class="rp-empty">Selecciona un componente</p>';return;}
+  const c=activeScreen.components.find(x=>x.id===id);if(!c){rb.innerHTML='';return;}
+  rb.innerHTML=`
+    <div class="rp-group"><label class="rp-label">Nombre variable</label><input class="rp-input" id="rp-varname" value="${c.varname||''}" oninput="upd(${id},'varname',this.value)"></div>
+    <div class="rp-group"><label class="rp-label">Texto</label><input class="rp-input" value="${c.text||''}" oninput="upd(${id},'text',this.value)"></div>
+    <div class="rp-group"><label class="rp-label">Tipo: <span style="color:var(--blue);font-family:var(--mono)">${c.type}</span></label></div>
+    <div class="rp-group"><label class="rp-label">Ancho × Alto</label>
+      <div class="rp-row"><input class="rp-input" type="number" value="${c.w}" style="width:60px" oninput="upd(${id},'w',+this.value)"><span style="font-size:11px;color:var(--muted);align-self:center">×</span><input class="rp-input" type="number" value="${c.h}" style="width:60px" oninput="upd(${id},'h',+this.value)"></div>
+    </div>
+    ${c.type==='JTable'?`<div class="rp-group"><label class="rp-label">Columnas (separadas por ,)</label><input class="rp-input" value="${(c.cols||[]).join(',')}" oninput="updCols(${id},this.value)"></div>`:''}
+    ${c.type==='JMenuBar'?`<div class="rp-group"><label class="rp-label">Menús (separados por ,)</label><input class="rp-input" value="${(c.menus||[]).join(',')}" oninput="updMenus(${id},this.value)"></div>`:''}
+    <div class="rp-row" style="margin-top:6px"><button class="rp-btn" onclick="bringFront(${id})">↑ Frente</button><button class="rp-btn" onclick="sendBack(${id})">↓ Atrás</button></div>
+    <button class="rp-btn danger" onclick="delComp(${id})" style="width:100%;margin-top:6px">🗑 Eliminar</button>`;
+}
+function upd(id,f,v){const c=activeScreen.components.find(x=>x.id===id);if(!c)return;c[f]=v;renderCanvas();selComp(id);}
+function updCols(id,v){const c=activeScreen.components.find(x=>x.id===id);if(!c)return;c.cols=v.split(',').map(s=>s.trim());renderCanvas();selComp(id);}
+function updMenus(id,v){const c=activeScreen.components.find(x=>x.id===id);if(!c)return;c.menus=v.split(',').map(s=>s.trim());renderCanvas();selComp(id);}
+function bringFront(id){const c=activeScreen.components.find(x=>x.id===id);if(c)c.z=(c.z||1)+1;renderCanvas();selComp(id);}
+function sendBack(id){const c=activeScreen.components.find(x=>x.id===id);if(c&&c.z>1)c.z--;renderCanvas();selComp(id);}
+function delComp(id){activeScreen.components=activeScreen.components.filter(c=>c.id!==id);selectedId=null;renderCanvas();renderProps(null);}
+function deleteSelected(){if(selectedId)delComp(selectedId);}
+function dupSelected(){
+  if(!selectedId)return;
+  const orig=activeScreen.components.find(c=>c.id===selectedId);if(!orig)return;
+  const clone={...orig,id:idCtr++,x:orig.x+20,y:orig.y+20,varname:orig.varname+'2'};
+  activeScreen.components.push(clone);renderCanvas();selComp(clone.id);
+}
+
+function compDown(e,id){e.stopPropagation();selComp(id);const c=activeScreen.components.find(x=>x.id===id);drag={active:true,id,ox:e.clientX,oy:e.clientY,bx:c.x,by:c.y};e.preventDefault();}
+function canvasDown(e){if(drag.active)return;if(e.target===document.getElementById('canvas-wrap')||e.target===document.getElementById('canvas')){selectedId=null;document.querySelectorAll('.sw-component').forEach(el=>el.classList.remove('selected'));renderProps(null);pan={active:true,sx:e.clientX-vpX,sy:e.clientY-vpY};e.preventDefault();}}
+function canvasMove(e){
+  if(drag.active){const dx=(e.clientX-drag.ox)/vpScale,dy=(e.clientY-drag.oy)/vpScale;const c=activeScreen.components.find(x=>x.id===drag.id);c.x=Math.round((drag.bx+dx)/5)*5;c.y=Math.round((drag.by+dy)/5)*5;const el=document.getElementById('c-'+drag.id);if(el){el.style.left=c.x+'px';el.style.top=c.y+'px';}return;}
+  if(pan.active){vpX=e.clientX-pan.sx;vpY=e.clientY-pan.sy;applyVP();}
+}
+function canvasUp(){drag.active=false;pan.active=false;}
+function canvasWheel(e){
+  e.preventDefault();
+  const w=document.getElementById('canvas-wrap'),r=w.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;
+  if(e.ctrlKey||e.metaKey){const f=e.deltaY>0?0.9:1.1;vpX=mx-(mx-vpX)*f;vpY=my-(my-vpY)*f;vpScale=Math.min(3,Math.max(0.2,vpScale*f));}
+  else{vpX-=e.deltaX*0.8;vpY-=e.deltaY*0.8;}
+  applyVP();
+}
+function canvasDrop(e){
+  e.preventDefault();const type=e.dataTransfer.getData('type');if(!type)return;
+  const w=document.getElementById('canvas-wrap'),r=w.getBoundingClientRect();
+  pendingX=Math.round(((e.clientX-r.left-vpX)/vpScale)/5)*5;
+  pendingY=Math.round(((e.clientY-r.top-vpY)/vpScale)/5)*5;
+  pendingType=type;
+  const d=DEFAULTS[type]||{};
+  document.getElementById('nm-title').textContent=`Nombre variable (${type})`;
+  document.getElementById('nm-input').value=d.varname||'comp';
+  document.getElementById('name-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('nm-input').select(),50);
+}
+document.addEventListener('keydown',e=>{if((e.key==='Enter')&&document.getElementById('name-modal').classList.contains('open'))confirmNM();});
+function closeNM(){document.getElementById('name-modal').classList.remove('open');pendingType=null;}
+function confirmNM(){
+  if(!pendingType){closeNM();return;}
+  const varname=document.getElementById('nm-input').value.trim()||'comp';
+  const d=DEFAULTS[pendingType]||{w:100,h:30,text:'',varname:'comp'};
+  const c={id:idCtr++,type:pendingType,x:pendingX,y:pendingY,w:d.w,h:d.h,text:d.text,varname,z:activeScreen.components.length+1};
+  if(pendingType==='JTable')c.cols=['Nombre','Apellido','Datos'];
+  if(pendingType==='JMenuBar')c.menus=['Jugadores','Técnicos','Árbitros','Partidos'];
+  activeScreen.components.push(c);renderCanvas();selComp(c.id);closeNM();
+}
+function applyVP(){
+  document.getElementById('canvas').style.transform=`translate(${vpX}px,${vpY}px) scale(${vpScale})`;
+  document.getElementById('zoom-badge').textContent=Math.round(vpScale*100)+'%';
+}
+function centerView(){vpX=40;vpY=40;vpScale=1;applyVP();}
+function zoomIn(){vpScale=Math.min(3,vpScale*1.2);applyVP();}
+function zoomOut(){vpScale=Math.max(0.2,vpScale/1.2);applyVP();}
+function toggleLabels(){showLabels=!showLabels;renderCanvas();}
+function toggleTypes(){showTypes=!showTypes;renderCanvas();}
+
+// PRESETS
+const PRESETS = {
+  menu: [
+    {type:'JFrame',x:10,y:10,w:680,h:500,text:'Liga de Fútbol',varname:'frameMenu',z:1},
+    {type:'JMenuBar',x:10,y:32,w:660,h:24,text:'',menus:['🏃 Jugadores','👔 Técnicos','🟡 Árbitros','⚽ Partidos','📊 Otros'],varname:'menuBar',z:2},
+    {type:'JInternalFrame',x:50,y:90,w:320,h:200,text:'Bienvenido',varname:'escritorio',z:3},
+  ],
+  registrarJugador: [
+    {type:'JInternalFrame',x:15,y:15,w:460,h:420,text:'Registrar Jugador',varname:'iFrameRegJugador',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:370,h:24,text:'Registrar Nuevo Jugador',varname:'lblTitulo',z:2},
+    {type:'JPanelTitled',x:35,y:82,w:390,h:175,text:'Datos Personales',varname:'panelPersonal',z:2},
+    {type:'JLabel',x:50,y:108,w:80,h:20,text:'Nombre:',varname:'lbl',z:3},
+    {type:'JTextField',x:145,y:105,w:200,h:22,text:'',varname:'nombretxt',z:3},
+    {type:'JLabel',x:50,y:138,w:80,h:20,text:'Apellido:',varname:'lbl',z:3},
+    {type:'JTextField',x:145,y:135,w:200,h:22,text:'',varname:'apellidotxt',z:3},
+    {type:'JLabel',x:50,y:168,w:80,h:20,text:'Edad:',varname:'lbl',z:3},
+    {type:'JTextField',x:145,y:165,w:80,h:22,text:'',varname:'edadtxt',z:3},
+    {type:'JLabel',x:50,y:198,w:90,h:20,text:'Nacionalidad:',varname:'lbl',z:3},
+    {type:'JTextField',x:145,y:195,w:180,h:22,text:'',varname:'nacionalidadtxt',z:3},
+    {type:'JPanelTitled',x:35,y:270,w:390,h:105,text:'Datos del Jugador',varname:'panelJugador',z:2},
+    {type:'JLabel',x:50,y:296,w:80,h:20,text:'Posición:',varname:'lbl',z:3},
+    {type:'JComboBox',x:145,y:293,w:140,h:22,text:'Delantero',varname:'posiciontxt',z:3},
+    {type:'JLabel',x:50,y:326,w:80,h:20,text:'Dorsal:',varname:'lbl',z:3},
+    {type:'JTextField',x:145,y:323,w:70,h:22,text:'',varname:'dorsaltxt',z:3},
+    {type:'JLabel',x:50,y:356,w:80,h:20,text:'Salario:',varname:'lbl',z:3},
+    {type:'JTextField',x:145,y:353,w:130,h:22,text:'',varname:'salariotxt',z:3},
+    {type:'JButton',x:145,y:388,w:100,h:26,text:'GUARDAR',varname:'guardarbtn',z:2},
+    {type:'JButton',x:258,y:388,w:90,h:26,text:'LIMPIAR',varname:'limpiarbtn',z:2},
+    {type:'JLabel',x:45,y:377,w:350,h:16,text:'',varname:'mensajetxt',z:2},
+  ],
+  mostrarJugadores: [
+    {type:'JInternalFrame',x:15,y:15,w:520,h:310,text:'Mostrar Jugadores',varname:'iFrameMostrar',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:430,h:24,text:'Lista de Jugadores',varname:'lblTitulo',z:2},
+    {type:'JTable',x:35,y:82,w:450,h:180,text:'',cols:['Nombre','Apellido','Posición','Dorsal','Salario'],varname:'tabla',z:2},
+    {type:'JLabel',x:45,y:274,w:400,h:16,text:'',varname:'mensajetxt',z:2},
+  ],
+  buscarPosicion: [
+    {type:'JInternalFrame',x:15,y:15,w:520,h:360,text:'Buscar por Posición',varname:'iFrameBuscarPos',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:430,h:24,text:'Buscar Jugador por Posición',varname:'lblTitulo',z:2},
+    {type:'JLabel',x:45,y:86,w:70,h:20,text:'Posición:',varname:'lblPos',z:2},
+    {type:'JComboBox',x:128,y:83,w:150,h:22,text:'Delantero',varname:'cmbPosicion',z:2},
+    {type:'JButton',x:294,y:82,w:80,h:24,text:'Buscar',varname:'buscarbtn',z:2},
+    {type:'JLabel',x:45,y:118,w:400,h:16,text:'',varname:'mensajetxt',z:2},
+    {type:'JTable',x:35,y:140,w:450,h:175,text:'',cols:['Nombre','Apellido','Posición','Dorsal','Club'],varname:'tabla',z:2},
+    {type:'JButton',x:190,y:328,w:90,h:26,text:'LIMPIAR',varname:'limpiarbtn',z:2},
+  ],
+  buscarDorsal: [
+    {type:'JInternalFrame',x:15,y:15,w:500,h:350,text:'Buscar por Dorsal',varname:'iFrameBuscarDorsal',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:410,h:24,text:'Buscar Jugador por Dorsal',varname:'lblTitulo',z:2},
+    {type:'JLabel',x:45,y:86,w:70,h:20,text:'Dorsal:',varname:'lblDorsal',z:2},
+    {type:'JTextField',x:130,y:83,w:80,h:22,text:'',varname:'dorsaltxt',z:2},
+    {type:'JButton',x:226,y:82,w:80,h:24,text:'Buscar',varname:'buscarbtn',z:2},
+    {type:'JLabel',x:45,y:118,w:400,h:16,text:'',varname:'mensajetxt',z:2},
+    {type:'JPanelTitled',x:35,y:140,w:430,h:155,text:'Resultado',varname:'panelResultado',z:2},
+    {type:'JLabel',x:52,y:165,w:80,h:20,text:'Nombre:',varname:'lbl',z:3},
+    {type:'JTextField',x:148,y:162,w:200,h:22,text:'',varname:'nombretxt',z:3},
+    {type:'JLabel',x:52,y:195,w:80,h:20,text:'Posición:',varname:'lbl',z:3},
+    {type:'JTextField',x:148,y:192,w:160,h:22,text:'',varname:'posiciontxt',z:3},
+    {type:'JLabel',x:52,y:225,w:80,h:20,text:'Salario:',varname:'lbl',z:3},
+    {type:'JTextField',x:148,y:222,w:130,h:22,text:'',varname:'salariotxt',z:3},
+    {type:'JButton',x:185,y:308,w:90,h:26,text:'LIMPIAR',varname:'limpiarbtn',z:2},
+  ],
+  buscarCategoria: [
+    {type:'JInternalFrame',x:15,y:15,w:520,h:360,text:'Buscar Árbitro por Categoría',varname:'iFrameBuscarCat',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:430,h:24,text:'Buscar Árbitro por Categoría',varname:'lblTitulo',z:2},
+    {type:'JLabel',x:45,y:86,w:75,h:20,text:'Categoría:',varname:'lblCat',z:2},
+    {type:'JComboBox',x:135,y:83,w:150,h:22,text:'FIFA',varname:'cmbCategoria',z:2},
+    {type:'JButton',x:300,y:82,w:80,h:24,text:'Buscar',varname:'buscarbtn',z:2},
+    {type:'JLabel',x:45,y:118,w:400,h:16,text:'',varname:'mensajetxt',z:2},
+    {type:'JTable',x:35,y:140,w:450,h:175,text:'',cols:['Nombre','Apellido','Categoría','Licencia'],varname:'tabla',z:2},
+    {type:'JButton',x:155,y:328,w:100,h:26,text:'ASIGNAR',varname:'asignarbtn',z:2},
+    {type:'JButton',x:268,y:328,w:90,h:26,text:'LIMPIAR',varname:'limpiarbtn',z:2},
+  ],
+  buscarGoles: [
+    {type:'JInternalFrame',x:15,y:15,w:520,h:360,text:'Buscar Jugador por Goles',varname:'iFrameBuscarGoles',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:430,h:24,text:'Buscar Jugador por Goles',varname:'lblTitulo',z:2},
+    {type:'JLabel',x:45,y:86,w:95,h:20,text:'Mínimo Goles:',varname:'lblGoles',z:2},
+    {type:'JTextField',x:152,y:83,w:70,h:22,text:'1',varname:'golesmin',z:2},
+    {type:'JButton',x:238,y:82,w:80,h:24,text:'Buscar',varname:'buscarbtn',z:2},
+    {type:'JLabel',x:45,y:118,w:400,h:16,text:'',varname:'mensajetxt',z:2},
+    {type:'JTable',x:35,y:140,w:450,h:175,text:'',cols:['Jugador','Club','Goles','Asistencias','Rendimiento'],varname:'tabla',z:2},
+    {type:'JButton',x:150,y:328,w:120,h:26,text:'VER ESTADÍSTICA',varname:'verEstadisticabtn',z:2},
+    {type:'JButton',x:284,y:328,w:90,h:26,text:'LIMPIAR',varname:'limpiarbtn',z:2},
+  ],
+  eliminarJugador: [
+    {type:'JInternalFrame',x:15,y:15,w:480,h:360,text:'Eliminar Jugador',varname:'iFrameEliminar',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:390,h:24,text:'Eliminar Jugador de Club',varname:'lblTitulo',z:2},
+    {type:'JLabel',x:45,y:86,w:55,h:20,text:'Club:',varname:'lbl',z:2},
+    {type:'JComboBox',x:110,y:83,w:200,h:22,text:'Club',varname:'cmbClub',z:2},
+    {type:'JLabel',x:45,y:118,w:65,h:20,text:'Jugador:',varname:'lbl',z:2},
+    {type:'JComboBox',x:122,y:115,w:200,h:22,text:'Jugador',varname:'cmbJugador',z:2},
+    {type:'JPanelTitled',x:35,y:150,w:410,h:140,text:'Datos del Jugador',varname:'panelDatos',z:2},
+    {type:'JLabel',x:52,y:175,w:80,h:20,text:'Nombre:',varname:'lbl',z:3},
+    {type:'JTextField',x:148,y:172,w:200,h:22,text:'',varname:'nombretxt',z:3},
+    {type:'JLabel',x:52,y:205,w:80,h:20,text:'Posición:',varname:'lbl',z:3},
+    {type:'JTextField',x:148,y:202,w:150,h:22,text:'',varname:'posiciontxt',z:3},
+    {type:'JLabel',x:52,y:235,w:80,h:20,text:'Dorsal:',varname:'lbl',z:3},
+    {type:'JTextField',x:148,y:232,w:60,h:22,text:'',varname:'dorsaltxt',z:3},
+    {type:'JLabel',x:45,y:302,w:380,h:16,text:'',varname:'mensajetxt',z:2},
+    {type:'JButton',x:148,y:318,w:110,h:26,text:'ELIMINAR',varname:'eliminarbtn',z:2},
+    {type:'JButton',x:272,y:318,w:90,h:26,text:'LIMPIAR',varname:'limpiarbtn',z:2},
+  ],
+  registrarPartido: [
+    {type:'JInternalFrame',x:15,y:15,w:500,h:380,text:'Registrar Partido',varname:'iFramePartido',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:410,h:24,text:'Registrar Partido',varname:'lblTitulo',z:2},
+    {type:'JLabel',x:45,y:86,w:80,h:20,text:'Equipo Local:',varname:'lbl',z:2},
+    {type:'JComboBox',x:145,y:83,w:180,h:22,text:'Club',varname:'localCombo',z:2},
+    {type:'JLabel',x:45,y:118,w:80,h:20,text:'Visitante:',varname:'lbl',z:2},
+    {type:'JComboBox',x:145,y:115,w:180,h:22,text:'Club',varname:'visitanteCombo',z:2},
+    {type:'JLabel',x:45,y:150,w:80,h:20,text:'Fecha:',varname:'lbl',z:2},
+    {type:'JTextField',x:145,y:147,w:160,h:22,text:'',varname:'fechatxt',z:2},
+    {type:'JLabel',x:45,y:182,w:80,h:20,text:'Estado:',varname:'lbl',z:2},
+    {type:'JComboBox',x:145,y:179,w:130,h:22,text:'Programado',varname:'estadoCombo',z:2},
+    {type:'JSeparator',x:35,y:216,w:430,h:4,text:'',varname:'sep',z:2},
+    {type:'JLabelTitle',x:45,y:228,w:200,h:20,text:'Resultado',varname:'lbl',z:2},
+    {type:'JLabel',x:45,y:256,w:80,h:20,text:'Goles Local:',varname:'lbl',z:2},
+    {type:'JTextField',x:140,y:253,w:60,h:22,text:'0',varname:'golesLocaltxt',z:2},
+    {type:'JLabel',x:45,y:286,w:80,h:20,text:'Goles Visit.:',varname:'lbl',z:2},
+    {type:'JTextField',x:140,y:283,w:60,h:22,text:'0',varname:'golesVistxt',z:2},
+    {type:'JLabel',x:45,y:320,w:380,h:16,text:'',varname:'mensajetxt',z:2},
+    {type:'JButton',x:148,y:340,w:100,h:26,text:'GUARDAR',varname:'guardarbtn',z:2},
+    {type:'JButton',x:260,y:340,w:90,h:26,text:'LIMPIAR',varname:'limpiarbtn',z:2},
+  ],
+  tablaPosiciones: [
+    {type:'JInternalFrame',x:15,y:15,w:540,h:320,text:'Tabla de Posiciones',varname:'iFrameTabla',z:1},
+    {type:'JLabelTitle',x:45,y:45,w:450,h:24,text:'Tabla de Posiciones',varname:'lblTitulo',z:2},
+    {type:'JTable',x:35,y:82,w:470,h:195,text:'',cols:['Pos','Club','PJ','G','E','P','GF','GC','DG','Pts'],varname:'tablaPos',z:2},
+    {type:'JLabel',x:45,y:288,w:430,h:16,text:'',varname:'mensajetxt',z:2},
+  ],
+};
+
+function loadPreset(name){
+  const scr=screens.find(s=>s.name.toLowerCase().includes(
+    name==='menu'?'menú':name==='registrarJugador'?'registrar':name==='mostrarJugadores'?'mostrar':
+    name==='buscarPosicion'?'posición':name==='buscarDorsal'?'dorsal':name==='buscarCategoria'?'categoría':
+    name==='buscarGoles'?'goles':name==='eliminarJugador'?'eliminar':name==='registrarPartido'?'partido':'tabla'));
+  if(scr)switchScreen(screens.indexOf(scr));
+  if(!activeScreen)return;
+  const preset=PRESETS[name];
+  if(!preset)return;
+  activeScreen.components=preset.map(c=>({...c,id:idCtr++}));
+  renderCanvas();
+}
+
+async function downloadScreen(){
+  const btn=event.target;btn.textContent='⏳';btn.disabled=true;
+  const wrap=document.getElementById('canvas-wrap');
+  const sb=wrap.style.background,sbi=wrap.style.backgroundImage;
+  wrap.style.background='#d4d0c8';wrap.style.backgroundImage='none';
+  await new Promise(r=>setTimeout(r,200));
+  await html2canvas(wrap,{backgroundColor:'#d4d0c8',scale:2,useCORS:true,logging:false}).then(canvas=>{
+    const a=document.createElement('a');a.download=`swing-${(activeScreen?.name||'pantalla').toLowerCase().replace(/\s+/g,'-')}.png`;a.href=canvas.toDataURL('image/png');a.click();
+  });
+  wrap.style.background=sb;wrap.style.backgroundImage=sbi;
+  btn.textContent='⬇ Pantalla';btn.disabled=false;
+}
+
+async function downloadAll(){
+  const btn=event.target;btn.textContent='⏳...';btn.disabled=true;
+  const curr=activeScreen;
+  for(let i=0;i<screens.length;i++){
+    activeScreen=screens[i];renderCanvas();
+    await new Promise(r=>setTimeout(r,300));
+    const wrap=document.getElementById('canvas-wrap');
+    const sb=wrap.style.background,sbi=wrap.style.backgroundImage;
+    wrap.style.background='#d4d0c8';wrap.style.backgroundImage='none';
+    await new Promise(r=>setTimeout(r,150));
+    await html2canvas(wrap,{backgroundColor:'#d4d0c8',scale:2,useCORS:true,logging:false}).then(canvas=>{
+      const a=document.createElement('a');a.download=`swing-${i+1}-${screens[i].name.toLowerCase().replace(/\s+/g,'-')}.png`;a.href=canvas.toDataURL('image/png');a.click();
+    });
+    wrap.style.background=sb;wrap.style.backgroundImage=sbi;
+    await new Promise(r=>setTimeout(r,200));
+  }
+  activeScreen=curr;renderCanvas();
+  btn.textContent='⬇ Todo';btn.disabled=false;
+}
+
+init();
+</script>
+</body>
+</html>
